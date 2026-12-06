@@ -1,0 +1,29 @@
+# Keil MDK build outputs & local user settings
+Objects/
+Listings/
+DebugConfig/
+*.uvguix.*
+*.bak
+*.dep
+*.d
+*.o
+*.crf
+*.axf
+*.hex
+*.bin
+*.lnp
+*.map
+*.sct
+*.htm
+*.build_log.htm
+*.scvd
+*.iex
+*.plg
+*.tra
+*.__i
+*._ia
+
+# OS / IDE junk
+.DS_Store
+Thumbs.db
+.vscode/

@@ -1,0 +1,16 @@
+#ifndef __MENU_H
+#define __MENU_H
+
+void Peripheral_Init(void);
+void Show_Clock_UI(void);
+int First_Page_Choose(void);
+int SettingPage(void);
+int MenuPage(void);
+void StopWatch_Tick(void);
+int StopWatchPage(void);
+int LED(void);
+int MPU6050_Choose(void);
+int Game_Choose(void);
+int Emoji(void);
+
+#endif
