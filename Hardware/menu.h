@@ -12,5 +12,6 @@ int LED(void);
 int MPU6050_Choose(void);
 int Game_Choose(void);
 int Emoji(void);
+int Gradienter(void);
 
 #endif

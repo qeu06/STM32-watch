@@ -1,7 +1,7 @@
 #include "stm32f10x.h"                  // Device header
 #include "Delay.h"
 
-uint8_t Key_Num;
+volatile uint8_t Key_Num;
 
 void Key_Init(void)
 {
@@ -33,7 +33,7 @@ uint8_t Key_GetNum(void)
 	}
 }
 
-int press_time;
+volatile int press_time;
 void Key3_Tick(void)
 {
 	if(GPIO_ReadInputDataBit(GPIOA, GPIO_Pin_4) == 0)
@@ -48,29 +48,25 @@ uint8_t Key_GetState(void)
 	{
 		return 1;
 	}
-	
+	else if (GPIO_ReadInputDataBit(GPIOA, GPIO_Pin_4) == 0 && press_time > 1000)
+	{
+		return 4;
+	}
 	else if (GPIO_ReadInputDataBit(GPIOA, GPIO_Pin_4) == 0)
 	{
 		return 2;
 	}
-	
-	else if(GPIO_ReadInputDataBit(GPIOA, GPIO_Pin_4) == 0 && press_time > 1000)
-	{
-		return 4;
-	}
-	
 	else if (GPIO_ReadInputDataBit(GPIOA, GPIO_Pin_6) == 0)
 	{
 		return 3;
 	}
-	
 	else
 	{
 		return 0;
 	}
 }
 
-void Key_Tick(void)	//·Ç×è¶ÏÊ½°´¼ü¼ì²â
+void Key_Tick(void)	// Non-blocking key scan (20ms debounce)
 {
 	static uint8_t Count;
 	static uint8_t CurrentState, PreState;

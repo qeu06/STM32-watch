@@ -324,7 +324,7 @@ int MenuPage(void)
 		else if(menuflag_temp == 4){MenuToFunction();Game_Choose();}
 		else if(menuflag_temp == 5){MenuToFunction();MPU6050_Choose();}
 		else if(menuflag_temp == 6){MenuToFunction();Emoji();}
-		else if(menuflag_temp == 7){MenuToFunction();}
+		else if(menuflag_temp == 7){MenuToFunction();Gradienter();}
 		
 		if(menuflag == 1)
 		{
@@ -515,12 +515,13 @@ int LED(void)
     }
 }
 //----------------------------------MPU6050姿态解算---------------------------------------------
-int16_t ax, ay,az, gx, gy, gz;	//6050测得的三轴加速度和角速度
-float roll_g, pitch_g, yaw_g;	//陀螺仪解算的欧拉角
-float roll_a, pitch_a;	//加速度解算的欧拉角
-float Roll, Pitch, Yaw;		//互补滤波后的欧拉角
-float a = 0.9;	//互补滤波系数
-float Delta_t = 0.005;	//采样周期
+#define GYRO_LSB_PER_DPS 16.4f	//±2000°/s量程对应灵敏度 16.4 LSB/(°/s)
+int16_t ax, ay, az, gx, gy, gz;	//6050测得的三轴加速度和角速度
+float roll_g, pitch_g;	//陀螺仪积分欧拉角
+float roll_a, pitch_a;	//加速度计解算欧拉角
+float Roll, Pitch;		//互补滤波后的双轴欧拉角
+float a = 0.9f;	//互补滤波系数
+float Delta_t = 0.005f;	//采样周期
 double pi = 3.1415927;
 
 void MPU6050_Calculation(void)
@@ -528,27 +529,24 @@ void MPU6050_Calculation(void)
 	Delay_ms(5);
 	MPU6050_GetData(&ax, &ay, &az, &gx, &gy, &gz);
 	
-	//通过陀螺仪解算欧拉角
-	roll_g = Roll + (float)gx * Delta_t;
-	pitch_g = Pitch + (float)gy * Delta_t;
-	yaw_g = Yaw + (float)gz * Delta_t;
+	//通过陀螺仪解算双轴欧拉角（先按灵敏度换算为°/s）
+	roll_g = Roll + ((float)gx / GYRO_LSB_PER_DPS) * Delta_t;
+	pitch_g = Pitch + ((float)gy / GYRO_LSB_PER_DPS) * Delta_t;
 	
-	//通过加速度计结算欧拉角
+	//通过加速度计解算欧拉角
 	pitch_a = atan2((-1) * ax, az) * 180 / pi;
 	roll_a = atan2(ay, az) * 180 / pi;
 	
-	//通过互补滤波进行数据融合
-	Roll = a * roll_g + (1-a) * roll_a;
-	Pitch = a * pitch_g + (1-a) * pitch_a;
-	Yaw = a * yaw_g;
+	//通过互补滤波进行数据融合（六轴无磁力计，仅解算Roll/Pitch双轴）
+	Roll = a * roll_g + (1.0f - a) * roll_a;
+	Pitch = a * pitch_g + (1.0f - a) * pitch_a;
 }
 
-void Show_MPU6059_UI(void)
+void Show_MPU6050_UI(void)
 {
 	OLED_ShowImage(0, 0, 16, 16, Return);
-	OLED_Printf(0, 16, OLED_8X16, "Roll:%.2f",Roll);
-	OLED_Printf(0, 32, OLED_8X16, "Pitch:%.2f",Pitch);
-	OLED_Printf(0, 48, OLED_8X16, "Yaw:%.2f",Yaw);
+	OLED_Printf(0, 16, OLED_8X16, "Roll:%.2f", Roll);
+	OLED_Printf(0, 32, OLED_8X16, "Pitch:%.2f", Pitch);
 }
 
 int MPU6050_Choose(void)
@@ -566,7 +564,7 @@ int MPU6050_Choose(void)
 		
 		OLED_Clear();
 		MPU6050_Calculation();
-		Show_MPU6059_UI();
+		Show_MPU6050_UI();
 		OLED_ReverseArea(0, 0, 16, 16);
 		OLED_Update();
 	}
@@ -689,6 +687,7 @@ int Gradienter(void)
 		{
 			OLED_Clear();
 			OLED_Update();
+			MenuOffFunction();
 			return 0;
 		}
 		OLED_Clear();
